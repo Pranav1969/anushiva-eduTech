@@ -881,7 +881,7 @@ const CourseSwitcher: React.FC<CourseSwitcherProps> = ({
   const { theme } = useTheme();
   const nt = theme.notes;
   return (
-    <div className={`flex items-center justify-between gap-4 p-1 rounded-xl border sticky top-0 z-30 shrink-0 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 max-sm:p-2 ${nt.bar}`}>
+    <div className={`flex items-center justify-between gap-4 p-1 rounded-xl border sticky top-0 z-30 shrink-0 ${nt.bar}`}>
       <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
         {courseContentTree.map((sec) => {
           const isActive = activeSectionId === sec.id;
@@ -889,7 +889,7 @@ const CourseSwitcher: React.FC<CourseSwitcherProps> = ({
             <button
               key={sec.id}
               onClick={() => setActiveSectionId(sec.id)}
-              className={`px-3 py-1 text-xs font-bold tracking-tight rounded-lg max-sm:py-2.5 max-sm:shrink-0 whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1 text-xs font-bold tracking-tight rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
                 isActive ? nt.segActive : nt.tabIdle
               }`}
             >
@@ -900,7 +900,7 @@ const CourseSwitcher: React.FC<CourseSwitcherProps> = ({
         })}
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0 max-sm:justify-between">
+      <div className="flex items-center gap-1.5 shrink-0">
         {/* DARK / LIGHT THEME SWITCH */}
         <ThemeToggle />
 
@@ -950,7 +950,7 @@ const MilestoneDashboard: React.FC<MilestoneDashboardProps> = ({
   const { theme: appTheme } = useTheme();
   const nt = appTheme.notes;
   return (
-    <div className={`border rounded-xl p-2.5 flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-2 ${nt.bar}`}>
+    <div className={`border rounded-xl p-2.5 flex items-center justify-between gap-4 ${nt.bar}`}>
       <div className="flex items-center gap-2">
         <span className={`text-[9px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-md border ${nt.subjectBadge[theme.key]}`}>
           {currentActiveSection.exams?.name || "ARCHIVES"}
@@ -1071,11 +1071,11 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
       </button>
 
       {isExpanded && !isLocked && (
-        <div className={`border-t flex h-[620px] max-sm:flex-col max-sm:h-auto relative overflow-hidden transition-all duration-300 ${nt.chapBody}`}>
+        <div className={`border-t flex h-[620px] relative overflow-hidden transition-all duration-300 ${nt.chapBody}`}>
           
           {/* 📖 TOPIC INDEX SIDEBAR */}
           <div 
-            className={`border-r flex flex-col gap-1 p-1.5 overflow-y-auto transition-all duration-300 ease-in-out shrink-0 h-full select-none max-sm:!w-full max-sm:!h-auto max-sm:max-h-52 max-sm:!opacity-100 max-sm:!p-2 max-sm:!pointer-events-auto max-sm:border-r-0 max-sm:border-b ${nt.idxPane} ${
+            className={`border-r flex flex-col gap-1 p-1.5 overflow-y-auto transition-all duration-300 ease-in-out shrink-0 h-full select-none ${nt.idxPane} ${
               isSidebarOpen ? "w-1/4 opacity-100" : "w-0 !p-0 opacity-0 pointer-events-none"
             }`}
           >
@@ -1089,7 +1089,7 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
                   <button
                     key={topic.id}
                     onClick={() => setSelectedTopicIdMap(prev => ({ ...prev, [chap.id]: topic.id }))}
-                    className={`w-full text-left px-2 py-1.5 rounded-md text-[11px] font-medium max-sm:py-2.5 max-sm:text-[13px] max-sm:shrink-0 transition-all flex items-center justify-between gap-1.5 border ${
+                    className={`w-full text-left px-2 py-1.5 rounded-md text-[11px] font-medium transition-all flex items-center justify-between gap-1.5 border ${
                       isTopicActive ? nt.idxActive : nt.idxIdle
                     }`}
                   >
@@ -1112,7 +1112,7 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
 
           {/* ↔ COMPACT ADJUSTABLE PILL COLLAPSER */}
           <div 
-            className="absolute top-1/2 -translate-y-1/2 z-20 max-sm:hidden transition-all duration-300 ease-in-out" 
+            className="absolute top-1/2 -translate-y-1/2 z-20 transition-all duration-300 ease-in-out" 
             style={{ left: isSidebarOpen ? "25%" : "0px", transform: "translate(-50%, -50%)" }}
           >
             <button
@@ -1125,13 +1125,13 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
           </div>
 
           {/* HIGH VISIBILITY FOCUS CANVAS DISPLAY */}
-          <div className={`overflow-y-auto p-4 md:p-5 flex flex-col scrollbar-thin h-full max-sm:!w-full max-sm:!h-auto max-sm:overflow-visible max-sm:p-3 transition-all duration-300 ${nt.pane} ${
+          <div className={`overflow-y-auto p-4 md:p-5 flex flex-col scrollbar-thin h-full transition-all duration-300 ${nt.pane} ${
             isSidebarOpen ? "w-3/4" : "w-full"
           }`}>
             {currentActiveTopic ? (
               <div className="space-y-3 h-full flex flex-col justify-between">
                 <div className="space-y-3">
-                  <div className={`flex items-center justify-between border-b ${nt.b100} pb-2 max-sm:flex-col max-sm:items-start max-sm:gap-2`}>
+                  <div className={`flex items-center justify-between border-b ${nt.b100} pb-2`}>
                     <h4 className={`text-xs md:text-sm font-extrabold ${nt.ink900} tracking-tight`}>{getLocalizedLabel(currentActiveTopic, contentLang)}</h4>
                     <button
                       onClick={(e) => toggleTopicCompletion(currentActiveTopic.id, e)}
@@ -1151,7 +1151,7 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
                     </div>
                   )}
                   {/* 🤖 GURUJI: data-guru-selectable lets the "Ask Guruji" popover appear on selected text here */}
-                  <div dir="auto" data-guru-selectable className={`text-[13px] leading-relaxed whitespace-pre-wrap pt-0.5 font-sans font-normal antialiased tracking-wide p-4 rounded-xl border select-text max-sm:p-3 max-sm:text-[15px] ${nt.contentBox}`}>
+                  <div dir="auto" data-guru-selectable className={`text-[13px] leading-relaxed whitespace-pre-wrap pt-0.5 font-sans font-normal antialiased tracking-wide p-4 rounded-xl border select-text ${nt.contentBox}`}>
                     {renderNarrativeWithImages(getLocalizedParagraph(currentActiveTopic, contentLang), imageMap, nt)}
                   </div>
 
@@ -1201,7 +1201,6 @@ export default function RevisionNotesTree({
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [imageMap, setImageMap] = useState<Record<string, string>>({});
   const [studentId, setStudentId] = useState<string>("");
-  const [guruOpen, setGuruOpen] = useState(false); // phones only
 
   // ✅ FIX 4: the real students.id (different from the auth user id above) - needed for the database
   const { session } = useStudentSession();
@@ -1361,7 +1360,6 @@ export default function RevisionNotesTree({
   const handleGuruAsk = (quote: string, kind: GuruAsk["kind"], action: GuruAsk["action"]) => {
     setGuruAsk({ id: ++askCounter.current, quote, kind, action });
     // On mobile the AI column sits below the notes, so bring it into view
-    setGuruOpen(true);
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
       document.getElementById("guruji-desk")?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
@@ -1392,7 +1390,6 @@ export default function RevisionNotesTree({
   };
 
   const openTopic = (topicId: string) => {
-    setGuruOpen(false);
     const loc = locateTopic(topicId);
     if (!loc) return;
     if (isFullscreenMode) {
@@ -1529,9 +1526,9 @@ export default function RevisionNotesTree({
   // NORMAL (non-focus) VIEW
   // ==========================================
   return (
-    <div className="grid grid-cols-1 gap-3 items-stretch w-full transition-all duration-300 h-[calc(100vh-140px)] lg:grid-cols-4 max-sm:h-auto">
+    <div className="grid grid-cols-1 gap-3 items-stretch w-full transition-all duration-300 h-[calc(100vh-140px)] lg:grid-cols-4">
       {/* Notes Canvas Container */}
-      <div className="overflow-hidden h-full flex flex-col space-y-2 max-sm:h-auto max-sm:overflow-visible transition-all duration-300 lg:col-span-3">
+      <div className="overflow-hidden h-full flex flex-col space-y-2 transition-all duration-300 lg:col-span-3">
         <div className="flex flex-col gap-2">
           <CourseSwitcher 
             courseContentTree={courseContentTree} 
@@ -1545,7 +1542,7 @@ export default function RevisionNotesTree({
         </div>
 
         {currentActiveSection && (
-          <div className="flex-grow overflow-y-auto pr-0.5 max-sm:overflow-visible space-y-4 scrollbar-thin">
+          <div className="flex-grow overflow-y-auto pr-0.5 space-y-4 scrollbar-thin">
             <MilestoneDashboard currentActiveSection={currentActiveSection} theme={theme} metrics={metrics} />
             <div className="space-y-4 pb-2">
               {currentActiveSection.notes_phases?.map((phase: any) => (
@@ -1585,11 +1582,7 @@ export default function RevisionNotesTree({
       </div>
 
       {/* AI Guruji Right Hand Sidebar Column */}
-      <button type="button" onClick={() => setGuruOpen(true)} className="sm:hidden fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-xl">
-        <Sparkles className="w-4 h-4" /> Ask Guruji
-      </button>
-      <div id="guruji-desk" data-open={guruOpen} className="h-full min-h-[480px] relative transition-all duration-300 lg:col-span-1 block max-sm:hidden max-sm:data-[open=true]:flex max-sm:flex-col max-sm:fixed max-sm:inset-0 max-sm:z-[60] max-sm:h-[100dvh] max-sm:min-h-0 max-sm:bg-[#0A0D16] max-sm:[&>div]:!h-auto max-sm:[&>div]:!flex-1 max-sm:[&>div]:!min-h-0 max-sm:[&>div]:!rounded-none">
-        <button type="button" onClick={() => setGuruOpen(false)} className="sm:hidden shrink-0 py-3 text-sm font-bold text-amber-400">← Back to notes</button>
+      <div id="guruji-desk" className="h-full min-h-[480px] relative transition-all duration-300 lg:col-span-1 block">
         <StudyDesk
           currentSection={getLocalizedLabel(currentActiveSection, contentLang) || "the current topic"}
           noteContext={guruContext} // 🤖 GURUJI: deep topic context

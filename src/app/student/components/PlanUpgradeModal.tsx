@@ -13,13 +13,13 @@ export default function PlanUpgradeModal({ isOpen, onClose, requiredPlan }: Plan
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-sm:items-end max-sm:p-0 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md overflow-hidden max-sm:rounded-b-none max-sm:max-h-[90dvh] max-sm:overflow-y-auto max-sm:p-5 max-sm:space-y-4 bg-[#1E293B] border border-slate-800 rounded-2xl shadow-2xl shadow-black/50 text-slate-100 p-6 space-y-6 animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-md overflow-hidden bg-[#1E293B] border border-slate-800 rounded-2xl shadow-2xl shadow-black/50 text-slate-100 p-6 space-y-6 animate-in zoom-in-95 duration-200">
         
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 max-sm:p-2.5 text-slate-400 hover:text-white bg-slate-800/50 p-1.5 rounded-lg border border-slate-700/50 transition-colors"
+          className="absolute top-4 right-4 text-slate-400 hover:text-white bg-slate-800/50 p-1.5 rounded-lg border border-slate-700/50 transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -61,7 +61,7 @@ export default function PlanUpgradeModal({ isOpen, onClose, requiredPlan }: Plan
           onClick={() => {
             alert("Redirecting to your payment gateway container infrastructure...");
           }}
-          className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-bold uppercase tracking-wider py-3 px-4 max-sm:py-3.5 rounded-xl shadow-lg shadow-orange-950/20 flex items-center justify-center gap-2 group transition-all"
+          className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-xl shadow-lg shadow-orange-950/20 flex items-center justify-center gap-2 group transition-all"
         >
           <Zap className="w-4 h-4 fill-white text-white group-hover:scale-110 transition-transform" />
           <span>Unlock Premium Tier Infrastructure</span>

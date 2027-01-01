@@ -62,7 +62,7 @@ export default function ShareTestButton({
       onClick={handleShare}
       disabled={busy}
       title="Share with a friend"
-      className={`inline-flex items-center justify-center gap-1 text-[10px] font-bold transition-colors disabled:opacity-60 max-sm:min-h-9 max-sm:min-w-9 ${className}`}
+      className={`inline-flex items-center justify-center gap-1 text-[10px] font-bold transition-colors disabled:opacity-60 ${className}`}
     >
       {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
       {!iconOnly && (copied ? "Copied" : "Share")}
