@@ -19,11 +19,11 @@ export default function TestCard({ test }: TestCardProps) {
   const isPremium = test.required_plan === "premium";
 
   const actionBase =
-    "h-8 w-full rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider leading-none transition-all duration-200";
+    "h-8 w-full rounded-lg max-sm:h-11 max-sm:text-xs flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider leading-none transition-all duration-200";
 
   return (
     <div
-      className={`relative rounded-xl overflow-hidden flex flex-col h-full min-h-[180px] p-3.5 shadow-md group transition-all duration-300 border ${
+      className={`relative rounded-xl overflow-hidden flex flex-col h-full min-h-[180px] p-3.5 max-sm:min-h-0 max-sm:p-4 shadow-md group transition-all duration-300 border ${
         isPremium ? t.ui.premiumCard : t.ui.testCard
       }`}
     >
@@ -47,7 +47,7 @@ export default function TestCard({ test }: TestCardProps) {
 
           {lockEntryLink ? (
             <span
-              className={`h-5 text-[8px] font-extrabold border px-2 rounded uppercase tracking-wider inline-flex items-center gap-1 min-w-0 ${t.ui.badgeRed}`}
+              className={`h-5 text-[8px] max-sm:h-6 max-sm:text-[10px] font-extrabold border px-2 rounded uppercase tracking-wider inline-flex items-center gap-1 min-w-0 ${t.ui.badgeRed}`}
             >
               <Lock size={8} className="shrink-0" />
               <span className="truncate">
@@ -56,13 +56,13 @@ export default function TestCard({ test }: TestCardProps) {
             </span>
           ) : hasAttempted && isRetestAllowed ? (
             <span
-              className={`h-5 text-[8px] font-extrabold border px-2 rounded uppercase tracking-wider inline-flex items-center gap-1 animate-pulse shrink-0 ${t.ui.badgeAmber}`}
+              className={`h-5 text-[8px] max-sm:h-6 max-sm:text-[10px] font-extrabold border px-2 rounded uppercase tracking-wider inline-flex items-center gap-1 animate-pulse shrink-0 ${t.ui.badgeAmber}`}
             >
               🔄 Retest
             </span>
           ) : (
             <span
-              className={`h-5 text-[8px] font-extrabold uppercase tracking-wider px-2 rounded shrink-0 border inline-flex items-center ${
+              className={`h-5 text-[8px] max-sm:h-6 max-sm:text-[10px] font-extrabold uppercase tracking-wider px-2 rounded shrink-0 border inline-flex items-center ${
                 isPremium ? t.ui.chipAmber : t.ui.badgeGreen
               }`}
             >
@@ -85,9 +85,9 @@ export default function TestCard({ test }: TestCardProps) {
       </div>
 
       {/* ZONE 2: Body */}
-      <div className="flex-1 flex flex-col justify-center gap-1.5 py-3">
+      <div className="flex-1 flex flex-col justify-center gap-1.5 py-3 max-sm:py-2.5">
         <h3
-          className={`text-xs font-bold tracking-tight leading-snug line-clamp-2 min-h-[2.1rem] transition-colors duration-200 ${
+          className={`text-xs font-bold tracking-tight leading-snug line-clamp-2 min-h-[2.1rem] max-sm:text-[15px] max-sm:min-h-0 max-sm:line-clamp-3 transition-colors duration-200 ${
             isPremium ? t.ui.titlePremium : t.ui.titleNormal
           }`}
         >

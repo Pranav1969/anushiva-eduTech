@@ -20,7 +20,7 @@ const bySeq = (a: TestRecord, b: TestRecord) =>
   (a.sequence_order ?? 0) - (b.sequence_order ?? 0) ||
   new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
 
-const GRID = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5";
+const GRID = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5 max-sm:grid-cols-1 max-sm:gap-3";
 
 export default function SectionTestBrowser({ sectionId, tests, chapters, renderTest }: Props) {
   const { theme: th } = useTheme(); // `th` because many callbacks below use `t` for a test
@@ -109,7 +109,7 @@ export default function SectionTestBrowser({ sectionId, tests, chapters, renderT
               <PlayCircle className={`${th.ui.indigoText} shrink-0`} size={20} />
               <div className="text-xs min-w-0">
                 <div className={`${th.ui.nextUpLabel} font-bold uppercase tracking-wider text-[10px]`}>Up next for you</div>
-                <div className={`${th.ui.textStrong} font-semibold truncate`}>
+                <div className={`${th.ui.textStrong} font-semibold truncate max-sm:whitespace-normal max-sm:line-clamp-2`}>
                   {nextUp.test_name}
                   {nextChapter && <span className={`${th.text.muted} font-normal`}> · {nextChapter.chapter.name}</span>}
                 </div>
@@ -134,7 +134,7 @@ export default function SectionTestBrowser({ sectionId, tests, chapters, renderT
                     </span>
                     <div className="min-w-0">
                       <div className={`text-[10px] uppercase tracking-widest ${th.text.faint} font-bold`}>Chapter {idx + 1}</div>
-                      <div className={`text-sm font-bold ${th.ui.textStrong} truncate`}>{chapter.name}</div>
+                      <div className={`text-sm font-bold ${th.ui.textStrong} truncate max-sm:whitespace-normal`}>{chapter.name}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
@@ -144,7 +144,7 @@ export default function SectionTestBrowser({ sectionId, tests, chapters, renderT
                 </button>
 
                 {expanded && (
-                  <div className={`${GRID} p-4 pt-1 border-t ${th.ui.dividerSoft}`}>
+                  <div className={`${GRID} p-4 pt-1 border-t max-sm:p-2.5 ${th.ui.dividerSoft}`}>
                     {items.map((t) => (
                       <div key={t.id} className={t.id === nextUp?.id ? "rounded-xl ring-2 ring-indigo-500/60" : ""}>
                         {renderTest(t)}

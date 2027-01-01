@@ -37,7 +37,7 @@ export default function SectionTabs({ activeTab, onTabChange, testsCountMap, use
 
   return (
     <div className={`relative border-b ${t.divider} pb-2`}>
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none snap-x max-sm:grid max-sm:grid-cols-2 max-sm:overflow-visible">
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none snap-x max-sm:flex-wrap max-sm:overflow-visible">
         {visibleSectionIds.map((secId) => {
           const Icon = getSectionIcon(secId);
           const isActive = activeTab === secId;
@@ -47,7 +47,7 @@ export default function SectionTabs({ activeTab, onTabChange, testsCountMap, use
           const buttonContent = (
             <>
               <Icon size={14} className={isActive ? "text-[#22D3EE]" : t.ui.tabIconIdle} />
-              <span className="truncate max-w-[180px] max-sm:flex-1 max-sm:text-left">{formattedLabel}</span>
+              <span className="truncate max-w-[180px] max-sm:flex-1 max-sm:text-left max-sm:max-w-none">{formattedLabel}</span>
               <span className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold transition-all ${
                 isActive ? "bg-white/20 text-white shadow-inner" : t.ui.tabCountIdle
               }`}>
@@ -61,7 +61,7 @@ export default function SectionTabs({ activeTab, onTabChange, testsCountMap, use
               <Link
                 key={secId}
                 href={`/student/section/${secId}`}
-                className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wide max-sm:min-w-0 max-sm:px-2.5 max-sm:gap-1.5 max-sm:text-[10px] transition-all duration-200 border shrink-0 snap-bleed relative ${
+                className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wide max-sm:min-w-0 max-sm:px-2.5 max-sm:gap-1.5 max-sm:text-[11px] max-sm:grow max-sm:basis-[45%] transition-all duration-200 border shrink-0 snap-bleed relative ${
                   isActive ? t.ui.tabActive : t.ui.tabIdle
                 }`}
               >
@@ -74,7 +74,7 @@ export default function SectionTabs({ activeTab, onTabChange, testsCountMap, use
             <button
               key={secId}
               onClick={() => onTabChange && onTabChange(secId)}
-              className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wide max-sm:min-w-0 max-sm:px-2.5 max-sm:gap-1.5 max-sm:text-[10px] transition-all duration-200 border shrink-0 snap-bleed relative ${
+              className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wide max-sm:min-w-0 max-sm:px-2.5 max-sm:gap-1.5 max-sm:text-[11px] max-sm:grow max-sm:basis-[45%] transition-all duration-200 border shrink-0 snap-bleed relative ${
                 isActive ? t.ui.tabActive : t.ui.tabIdle
               }`}
             >
