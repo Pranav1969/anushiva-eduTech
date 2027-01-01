@@ -365,7 +365,7 @@ export default function FocusReader({
     <div className={`fixed inset-0 z-50 flex flex-col ${nt.focusRoot}`}>
       {/* ===== TOP BAR ===== */}
       {/* relative + z-40: the header (and its shortcuts popover) must sit ABOVE the body panes */}
-      <header className={`relative z-40 shrink-0 h-12 flex items-center gap-2 px-2 md:px-3 border-b backdrop-blur ${nt.focusHeader}`}>
+      <header className={`relative z-40 shrink-0 h-12 flex items-center gap-2 px-2 md:px-3 max-md:h-auto max-md:flex-wrap max-md:py-2 border-b backdrop-blur ${nt.focusHeader}`}>
         <button
           onClick={() => setNavOpen((v) => !v)}
           title="Toggle contents  [ [ ]"
@@ -374,7 +374,7 @@ export default function FocusReader({
           {navOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
         </button>
 
-        <div className="flex items-center gap-1 overflow-x-auto scrollbar-none min-w-0 flex-1">
+        <div className="flex items-center gap-1 overflow-x-auto scrollbar-none min-w-0 flex-1 max-md:order-last max-md:basis-full max-md:[&>button]:shrink-0 max-md:[&>button]:py-2">
           {courseContentTree.map((sec) => {
             const active = sec.id === activeSectionId;
             return (
@@ -391,7 +391,7 @@ export default function FocusReader({
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 max-md:ml-auto">
           {/* progress (desktop) */}
           <div className="hidden lg:flex items-center gap-2 mr-1" title={`${doneCount} of ${totalCount} topics done`}>
             <Trophy className="w-3.5 h-3.5 text-amber-500" />

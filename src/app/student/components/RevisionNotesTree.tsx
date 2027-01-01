@@ -881,8 +881,8 @@ const CourseSwitcher: React.FC<CourseSwitcherProps> = ({
   const { theme } = useTheme();
   const nt = theme.notes;
   return (
-    <div className={`flex items-center justify-between gap-4 p-1 rounded-xl border sticky top-0 z-30 shrink-0 ${nt.bar}`}>
-      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+    <div className={`flex items-center justify-between gap-4 p-1 rounded-xl border sticky top-0 z-30 shrink-0 max-md:flex-col max-md:items-stretch max-md:gap-2 ${nt.bar}`}>
+      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none max-md:w-full max-md:[&>button]:shrink-0 max-md:[&>button]:py-2">
         {courseContentTree.map((sec) => {
           const isActive = activeSectionId === sec.id;
           return (
@@ -900,7 +900,7 @@ const CourseSwitcher: React.FC<CourseSwitcherProps> = ({
         })}
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0 max-md:justify-between">
         {/* DARK / LIGHT THEME SWITCH */}
         <ThemeToggle />
 
@@ -1023,6 +1023,7 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
   }, [studentPlan, chap.required_plan]);
 
   // 🤖 GURUJI: tell AI Guruji exactly which topic the student is reading
+  const [reading, setReading] = useState(false); // mobile: topic list <-> reader
   const activeTopicDone = currentActiveTopic ? !!completedTopics[currentActiveTopic.id] : false;
   useEffect(() => {
     if (!isExpanded || isLocked || !currentActiveTopic) return;
@@ -1044,7 +1045,7 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
         onClick={() => onToggleChapter(chap.id)}
         className={`w-full flex items-center justify-between p-3 text-left transition-colors ${nt.chapHead}`}
       >
-        <div className="flex items-center gap-2.5 truncate">
+        <div className="flex items-center gap-2.5 truncate max-md:flex-wrap max-md:whitespace-normal max-md:min-w-0">
           {/* INSERT GATING CHECK CHIPS HERE */}
           {chap.required_plan && chap.required_plan !== 'free' && (
             <span className={`flex items-center gap-1 text-[8px] font-black tracking-wider uppercase px-1 py-0.5 rounded border shrink-0 ${nt.planChip}`}>
@@ -1056,7 +1057,7 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border tracking-wide uppercase ${isChapterComplete ? nt.chBadgeDone : nt.chBadge}`}>
             {isChapterComplete ? "Done" : `CH ${chap.sequence_order}`}
           </span>
-          <span className={`text-xs font-bold ${nt.ink800} truncate`}>{getLocalizedLabel(chap, contentLang)}</span>
+          <span className={`text-xs font-bold ${nt.ink800} truncate max-md:whitespace-normal max-md:basis-full`}>{getLocalizedLabel(chap, contentLang)}</span>
           <span className={`text-[11px] ${nt.ink400} font-medium font-mono shrink-0`}>({doneInChapter}/{totalInChapter} Read)</span>
         </div>
         <div className={`${nt.ink400} shrink-0`}>
@@ -1071,11 +1072,11 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
       </button>
 
       {isExpanded && !isLocked && (
-        <div className={`border-t flex h-[620px] relative overflow-hidden transition-all duration-300 ${nt.chapBody}`}>
+        <div className={`border-t flex h-[620px] max-md:h-auto relative overflow-hidden transition-all duration-300 ${nt.chapBody}`}>
           
           {/* 📖 TOPIC INDEX SIDEBAR */}
           <div 
-            className={`border-r flex flex-col gap-1 p-1.5 overflow-y-auto transition-all duration-300 ease-in-out shrink-0 h-full select-none ${nt.idxPane} ${
+            className={`${reading ? "max-md:!hidden" : ""} max-md:!w-full max-md:!opacity-100 max-md:border-r-0 border-r flex flex-col gap-1 p-1.5 overflow-y-auto transition-all duration-300 ease-in-out shrink-0 h-full select-none ${nt.idxPane} ${
               isSidebarOpen ? "w-1/4 opacity-100" : "w-0 !p-0 opacity-0 pointer-events-none"
             }`}
           >
@@ -1087,20 +1088,21 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
                 const isTopicDone = !!completedTopics[topic.id];
                 return (
                   <button
+                    onClickCapture={() => { setReading(true); setTimeout(() => document.getElementById(`chapter-${chap.id}`)?.scrollIntoView({ behavior: "smooth" }), 50); }}
                     key={topic.id}
                     onClick={() => setSelectedTopicIdMap(prev => ({ ...prev, [chap.id]: topic.id }))}
-                    className={`w-full text-left px-2 py-1.5 rounded-md text-[11px] font-medium transition-all flex items-center justify-between gap-1.5 border ${
+                    className={`w-full text-left px-2 py-1.5 rounded-md text-[11px] max-md:text-sm max-md:py-3 font-medium transition-all flex items-center justify-between gap-1.5 border ${
                       isTopicActive ? nt.idxActive : nt.idxIdle
                     }`}
                   >
-                    <div className="flex items-center gap-1.5 truncate">
+                    <div className="flex items-center gap-1.5 truncate max-md:whitespace-normal max-md:gap-3">
                       <div 
                         onClick={(e) => toggleTopicCompletion(topic.id, e)}
                         className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 transition-all ${isTopicDone ? "bg-emerald-600 border-emerald-600 text-white" : nt.checkOffPlain}`}
                       >
                         {isTopicDone && <Check className="w-2 h-2 stroke-[3]" />}
                       </div>
-                      <span className={`truncate ${isTopicDone ? `${nt.ink400} line-through font-normal` : ""}`}>
+                      <span className={`truncate max-md:whitespace-normal ${isTopicDone ? `${nt.ink400} line-through font-normal` : ""}`}>
                         {topic.sequence_order}. {getLocalizedLabel(topic, contentLang)}
                       </span>
                     </div>
@@ -1112,7 +1114,7 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
 
           {/* ↔ COMPACT ADJUSTABLE PILL COLLAPSER */}
           <div 
-            className="absolute top-1/2 -translate-y-1/2 z-20 transition-all duration-300 ease-in-out" 
+            className="absolute top-1/2 -translate-y-1/2 z-20 transition-all duration-300 ease-in-out max-md:hidden" 
             style={{ left: isSidebarOpen ? "25%" : "0px", transform: "translate(-50%, -50%)" }}
           >
             <button
@@ -1125,11 +1127,12 @@ const ChapterAccordionUnit: React.FC<ChapterAccordionUnitProps> = ({
           </div>
 
           {/* HIGH VISIBILITY FOCUS CANVAS DISPLAY */}
-          <div className={`overflow-y-auto p-4 md:p-5 flex flex-col scrollbar-thin h-full transition-all duration-300 ${nt.pane} ${
+          <div className={`${reading ? "max-md:!w-full" : "max-md:!hidden"} max-md:overflow-visible max-md:p-3 overflow-y-auto p-4 md:p-5 flex flex-col scrollbar-thin h-full transition-all duration-300 ${nt.pane} ${
             isSidebarOpen ? "w-3/4" : "w-full"
           }`}>
             {currentActiveTopic ? (
               <div className="space-y-3 h-full flex flex-col justify-between">
+                  <button onClick={() => setReading(false)} className={`md:hidden self-start mb-3 px-3 py-2 rounded-lg border text-xs font-bold ${nt.exitBtn}`}>← All topics</button>
                 <div className="space-y-3">
                   <div className={`flex items-center justify-between border-b ${nt.b100} pb-2`}>
                     <h4 className={`text-xs md:text-sm font-extrabold ${nt.ink900} tracking-tight`}>{getLocalizedLabel(currentActiveTopic, contentLang)}</h4>

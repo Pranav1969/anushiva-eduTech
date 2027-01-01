@@ -38,17 +38,17 @@ export default function PerformanceOverview({ completed, total, avgScore, chapte
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Top Row Grid - Standard Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-md:grid-cols-2 max-md:gap-2">
         {/* Completion Velocity */}
         <div className={`${t.ui.statCard} border rounded-2xl p-6 max-md:p-4 flex items-center justify-between`}>
           <div className="space-y-1">
             <h4 className={`text-xs font-bold uppercase tracking-wider ${t.text.muted}`}>Completion Velocity</h4>
             <p className={`text-2xl font-black ${t.ui.textStrong}`}>{completionRate}%</p>
-            <div className={`w-32 ${t.accent.track} h-1.5 rounded-full overflow-hidden`}>
+            <div className={`w-32 max-md:w-full ${t.accent.track} h-1.5 rounded-full overflow-hidden`}>
               <div className={`${t.ui.fillBlue} h-full transition-all duration-500`} style={{ width: `${completionRate}%` }} />
             </div>
           </div>
-          <div className={`w-16 h-16 rounded-full border-4 ${t.ui.ringBlue} flex items-center justify-center font-mono font-bold text-xs`}>
+          <div className={`w-16 h-16 rounded-full border-4 max-md:hidden ${t.ui.ringBlue} flex items-center justify-center font-mono font-bold text-xs`}>
             {completed}/{total}
           </div>
         </div>
@@ -60,13 +60,13 @@ export default function PerformanceOverview({ completed, total, avgScore, chapte
             <p className={`text-2xl font-black ${t.ui.textStrong}`}>{avgScore}%</p>
             <p className={`text-[10px] ${t.ui.cyanText} font-bold flex items-center gap-1`}><Sparkles size={10}/> Targeted Study Benchmarks</p>
           </div>
-          <div className={`w-16 h-16 rounded-full border-4 ${t.ui.ringCyan} flex items-center justify-center font-mono font-bold text-xs`}>
+          <div className={`w-16 h-16 rounded-full border-4 max-md:hidden ${t.ui.ringCyan} flex items-center justify-center font-mono font-bold text-xs`}>
             {avgScore}%
           </div>
         </div>
 
         {/* Active Syllabus Status */}
-        <div className={`${t.ui.statCard} border rounded-2xl p-6 max-md:p-4 flex items-center gap-4`}>
+        <div className={`${t.ui.statCard} border rounded-2xl p-6 max-md:hidden flex items-center gap-4`}>
           <div className={`w-12 h-12 rounded-xl border flex items-center justify-center ${t.ui.indigoIconBox}`}><Shield size={20} /></div>
           <div className="space-y-0.5">
             <h4 className={`text-xs font-bold uppercase tracking-wider ${t.text.muted}`}>Active Syllabus Status</h4>
@@ -80,7 +80,7 @@ export default function PerformanceOverview({ completed, total, avgScore, chapte
 
       {/* Expanded Analytics Row: Strengths, Weaknesses & Machine Opinion Panel */}
       {chapterMetrics.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in slide-in-from-bottom-4 duration-300">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-md:flex max-md:overflow-x-auto max-md:gap-3 max-md:snap-x max-md:[&>*]:w-[80vw] max-md:[&>*]:shrink-0 max-md:[&>*]:snap-start animate-in slide-in-from-bottom-4 duration-300">
           
           {/* Strengths List Card Column */}
           <div className={`${t.ui.softCard} border rounded-2xl p-5 space-y-3`}>
