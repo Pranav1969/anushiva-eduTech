@@ -1347,6 +1347,7 @@ export default function RevisionNotesTree({
   // (must stay above the early returns below -- hooks rule)
   // ==========================================
   const [topicCtx, setTopicCtx] = useState<GuruTopicCtx | null>(null);
+  const [guruOpen, setGuruOpen] = useState(false); // mobile tutor sheet
   const [guruAsk, setGuruAsk] = useState<GuruAsk | null>(null);
   const askCounter = useRef(0);
 
@@ -1358,6 +1359,7 @@ export default function RevisionNotesTree({
   }), [currentActiveSection, contentLang, openChapterId, topicCtx, isFullscreenMode]);
 
   const handleGuruAsk = (quote: string, kind: GuruAsk["kind"], action: GuruAsk["action"]) => {
+    setGuruOpen(true);
     setGuruAsk({ id: ++askCounter.current, quote, kind, action });
     // On mobile the AI column sits below the notes, so bring it into view
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -1507,7 +1509,7 @@ export default function RevisionNotesTree({
             onClose={close}
             currentSection={getLocalizedLabel(currentActiveSection, contentLang) || "the current topic"}
             noteContext={guruContext} // 🤖 GURUJI
-            onOpenTopic={openTopic}   // 📚 "Revise" chips
+            onOpenTopic={(...args: Parameters<typeof openTopic>) => { setGuruOpen(false); openTopic(...args); }}   // 📚 "Revise" chips
           />
         )}
         onExit={(pos) => {
@@ -1526,9 +1528,9 @@ export default function RevisionNotesTree({
   // NORMAL (non-focus) VIEW
   // ==========================================
   return (
-    <div className="grid grid-cols-1 gap-3 items-stretch w-full transition-all duration-300 h-[calc(100vh-140px)] lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 items-stretch w-full transition-all duration-300 h-[calc(100vh-140px)] lg:grid-cols-4 max-md:h-auto max-md:pb-16">
       {/* Notes Canvas Container */}
-      <div className="overflow-hidden h-full flex flex-col space-y-2 transition-all duration-300 lg:col-span-3">
+      <div className="overflow-hidden h-full flex flex-col space-y-2 transition-all duration-300 lg:col-span-3 max-md:h-auto max-md:overflow-visible max-md:min-w-0">
         <div className="flex flex-col gap-2">
           <CourseSwitcher 
             courseContentTree={courseContentTree} 
@@ -1582,17 +1584,27 @@ export default function RevisionNotesTree({
       </div>
 
       {/* AI Guruji Right Hand Sidebar Column */}
-      <div id="guruji-desk" className="h-full min-h-[480px] relative transition-all duration-300 lg:col-span-1 block">
+      {guruOpen && (
+        <button aria-label="Close Guruji" onClick={() => setGuruOpen(false)} className="md:hidden fixed inset-0 z-[55] bg-black/60 flex items-start justify-center pt-[6dvh] text-xs font-bold text-white">
+          Tap here to close
+        </button>
+      )}
+      <div id="guruji-desk" className={`h-full min-h-[480px] relative transition-all duration-300 lg:col-span-1 block max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-[60] max-md:h-[82dvh] max-md:min-h-0 max-md:pb-[env(safe-area-inset-bottom)] ${guruOpen ? "" : "max-md:hidden"}`}>
         <StudyDesk
           currentSection={getLocalizedLabel(currentActiveSection, contentLang) || "the current topic"}
           noteContext={guruContext} // 🤖 GURUJI: deep topic context
           ask={guruAsk}             // 🤖 GURUJI: highlight -> ask requests
-          onOpenTopic={openTopic}   // 📚 "Revise" chips
+          onOpenTopic={(...args: Parameters<typeof openTopic>) => { setGuruOpen(false); openTopic(...args); }}   // 📚 "Revise" chips
         />
       </div>
 
       {/* 🤖 GURUJI: floating "Ask Guruji" card that appears near selected text */}
       <SelectionAskPopover onAsk={handleGuruAsk} />
+      {!guruOpen && (
+        <button onClick={() => setGuruOpen(true)} className="md:hidden fixed right-4 bottom-20 z-50 rounded-full bg-amber-500 px-4 py-3 text-xs font-bold text-slate-950 shadow-lg">
+          ✨ Ask Guruji
+        </button>
+      )}
     </div>
   );
 }

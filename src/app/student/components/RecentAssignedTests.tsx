@@ -34,7 +34,7 @@ export default function RecentAssignedTests({ tests, onLockedClick }: RecentAssi
           return (
             <div 
               key={t.id} 
-              className={`w-[280px] sm:w-[320px] shrink-0 border rounded-2xl p-5 snap-start shadow-xl relative overflow-hidden group flex flex-col justify-between transition-all duration-300 ${
+              className={`w-[280px] sm:w-[320px] max-sm:w-[82vw] shrink-0 border rounded-2xl p-5 snap-start shadow-xl relative overflow-hidden group flex flex-col justify-between transition-all duration-300 ${
                 isPremium && !t.is_locked ? th.ui.premiumCard : th.ui.pipelineCard
               }`}
               onClickCapture={(e) => {

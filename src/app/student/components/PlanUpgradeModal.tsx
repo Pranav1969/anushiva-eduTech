@@ -13,8 +13,8 @@ export default function PlanUpgradeModal({ isOpen, onClose, requiredPlan }: Plan
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md overflow-hidden bg-[#1E293B] border border-slate-800 rounded-2xl shadow-2xl shadow-black/50 text-slate-100 p-6 space-y-6 animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-sm:items-end max-sm:p-0 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-md overflow-hidden bg-[#1E293B] border border-slate-800 rounded-2xl shadow-2xl shadow-black/50 text-slate-100 p-6 space-y-6 max-sm:rounded-b-none max-sm:pb-8 max-sm:max-h-[90dvh] max-sm:overflow-y-auto animate-in zoom-in-95 duration-200">
         
         {/* Close Button */}
         <button 

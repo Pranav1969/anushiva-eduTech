@@ -61,7 +61,7 @@ export default function SectionTabs({ activeTab, onTabChange, testsCountMap, use
               <Link
                 key={secId}
                 href={`/student/section/${secId}`}
-                className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wide transition-all duration-200 border shrink-0 snap-bleed relative ${
+                className={`flex items-center gap-2.5 px-4 py-3 rounded-xl max-sm:gap-1.5 max-sm:px-3 max-sm:py-2.5 max-sm:rounded-full text-xs font-bold uppercase tracking-wide transition-all duration-200 border shrink-0 snap-bleed relative ${
                   isActive ? t.ui.tabActive : t.ui.tabIdle
                 }`}
               >
@@ -74,7 +74,7 @@ export default function SectionTabs({ activeTab, onTabChange, testsCountMap, use
             <button
               key={secId}
               onClick={() => onTabChange && onTabChange(secId)}
-              className={`flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wide transition-all duration-200 border shrink-0 snap-bleed relative ${
+              className={`flex items-center gap-2.5 px-4 py-3 rounded-xl max-sm:gap-1.5 max-sm:px-3 max-sm:py-2.5 max-sm:rounded-full text-xs font-bold uppercase tracking-wide transition-all duration-200 border shrink-0 snap-bleed relative ${
                 isActive ? t.ui.tabActive : t.ui.tabIdle
               }`}
             >
@@ -85,4 +85,4 @@ export default function SectionTabs({ activeTab, onTabChange, testsCountMap, use
       </div>
     </div>
   );
-}
+} 

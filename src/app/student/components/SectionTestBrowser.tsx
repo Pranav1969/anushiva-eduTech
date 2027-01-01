@@ -20,7 +20,7 @@ const bySeq = (a: TestRecord, b: TestRecord) =>
   (a.sequence_order ?? 0) - (b.sequence_order ?? 0) ||
   new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
 
-const GRID = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5";
+const GRID = "grid grid-cols-2 max-sm:grid-cols-1 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5";
 
 export default function SectionTestBrowser({ sectionId, tests, chapters, renderTest }: Props) {
   const { theme: th } = useTheme(); // `th` because many callbacks below use `t` for a test
@@ -86,12 +86,12 @@ export default function SectionTestBrowser({ sectionId, tests, chapters, renderT
     <div className="space-y-5">
       {/* Sub-section switcher */}
       {visibleTabs.length > 1 && (
-        <div className={`inline-flex gap-1 border p-1 rounded-xl ${th.ui.segWrap}`}>
+        <div className={`inline-flex gap-1 border p-1 rounded-xl max-sm:flex max-sm:overflow-x-auto max-sm:scrollbar-none ${th.ui.segWrap}`}>
           {visibleTabs.map(({ key, label, count, icon: Icon }) => (
             <button
               key={key}
               onClick={() => setView(key)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold max-sm:shrink-0 max-sm:px-3 transition-all ${
                 activeView === key ? "bg-indigo-600 text-white shadow" : th.ui.segIdle
               }`}
             >

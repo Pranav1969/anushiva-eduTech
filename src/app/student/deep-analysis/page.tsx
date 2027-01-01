@@ -313,7 +313,7 @@ function Card({ id, title, note, children, className = "", brand = false, footer
   return (
     <motion.section id={id} onMouseMove={onMove}
       initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, ease: EASE }}
-      className={`da-card scroll-mt-20 overflow-hidden rounded-3xl border da-hr p-5 md:p-8 ${className}`}>
+      className={`da-card scroll-mt-20 overflow-hidden rounded-3xl border da-hr p-5 md:p-8 max-md:rounded-2xl max-md:p-4 ${className}`}>
       <div aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(241,217,139,.65), transparent)" }} />
       {title && (
         <header className="relative mb-6 flex items-start gap-3">
@@ -533,7 +533,7 @@ function TimeAxis({ span }: { span: number }) {
 function LockedView({ onBack, onUpgrade }: { onBack: () => void; onUpgrade: () => void }) {
   const C = usePal();
   return (
-    <div data-mode={C.mode} className="da-root relative min-h-screen p-6 text-[var(--ink)]">
+    <div data-mode={C.mode} className="da-root relative min-h-screen p-6 max-md:p-3 text-[var(--ink)]">
       <style>{FONT_CSS}</style><World />
       <button onClick={onBack} className="mb-6 flex items-center gap-2 text-sm text-[var(--mute)] hover:text-[var(--ink)]"><ArrowLeft size={14} /> Back to results</button>
       <div className="relative mx-auto max-w-4xl">
@@ -834,10 +834,10 @@ function DeepAnalysisCore() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 md:px-6">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 md:px-6 max-md:space-y-4 max-md:px-3 max-md:pt-3">
         {/* ===================== HERO ===================== */}
         <motion.div initial={{ opacity: 0, y: 24, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.9, ease: EASE }}
-          className="da-card relative overflow-hidden rounded-[2rem] border da-hr p-6 md:p-10">
+          className="da-card relative overflow-hidden rounded-[2rem] border da-hr p-6 md:p-10 max-md:rounded-2xl max-md:p-4">
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(90deg, var(--lines2) 0 2px, transparent 2px 72px)", maskImage: "linear-gradient(180deg,#000,transparent 85%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 85%)" }} />
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full blur-3xl" style={{ background: "radial-gradient(circle, rgba(212,175,55,.22), transparent 65%)" }} />
           <div className="relative mb-5"><Wordmark large /></div>
@@ -854,7 +854,7 @@ function DeepAnalysisCore() {
             <div>
               {hasTime ? (
                 <>
-                  <h1 className="da-head text-4xl font-bold leading-[1.1] md:text-6xl">
+                  <h1 className="da-head text-4xl font-bold leading-[1.1] md:text-6xl max-md:text-3xl">
                     {isTopper
                       ? <>You finished first in <span className="da-score da-grad">{fmt(agg.you)}</span></>
                       : <>You took <span className="da-score da-grad">{fmt(agg.you)}</span></>}
@@ -963,7 +963,7 @@ function DeepAnalysisCore() {
                   {([["Correct", C.good], ["Wrong", C.bad], ["Skipped", C.skip]] as const).map(([l, c]) => <span key={l} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: c }} />{l}</span>)}
                 </div>
               </div>
-              <div className="h-[360px] w-full rounded-2xl border da-hr bg-[var(--well)]/50 p-2">
+              <div className="h-[360px] max-md:h-[280px] w-full rounded-2xl border da-hr bg-[var(--well)]/50 p-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={chartData} margin={{ top: 10, right: 8, bottom: 0, left: -18 }}>
                     <defs>
@@ -1077,7 +1077,7 @@ function DeepAnalysisCore() {
           <div id="chapters" className="grid scroll-mt-20 gap-6 lg:grid-cols-2">
             {hasTime && (
               <Card title={tr("Speed against accuracy")} note="Each dot is a chapter and bigger dots mean more questions. Top left is where you want to be. Bottom right is slow and wrong, which is where marks are leaking.">
-                <div className="h-[360px] rounded-2xl border da-hr bg-[var(--well)]/50 p-2">
+                <div className="h-[360px] max-md:h-[280px] rounded-2xl border da-hr bg-[var(--well)]/50 p-2">
                   <ResponsiveContainer width="100%" height="100%">
                     <ScatterChart margin={{ top: 14, right: 18, bottom: 22, left: -8 }}>
                       <ReferenceArea x1={0} x2={quadrantMid} y1={60} y2={100} fill={C.good} fillOpacity={0.08} label={{ value: "Fast and accurate", position: "insideTopLeft", fill: C.good, fontSize: 11 }} />
@@ -1102,7 +1102,7 @@ function DeepAnalysisCore() {
               </Card>
             )}
             <Card title={tr("Where you stand, chapter by chapter")} note="The marker shows the share of other aspirants you beat in that chapter on this test. Coral is the bottom third, amber the middle, green the top." className={hasTime ? "" : "lg:col-span-2"}>
-              <ul className="da-scroll max-h-[360px] space-y-5 overflow-y-auto pr-1">
+              <ul className="da-scroll max-h-[360px] max-md:h-[280px] space-y-5 overflow-y-auto pr-1">
                 {[...chapters].sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101)).map((c) => (
                   <li key={c.key}>
                     <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
@@ -1215,9 +1215,9 @@ function DeepAnalysisCore() {
               const barMax = Math.max(r.you, r.top || 0, 1);
               return (
                 <div key={r.id} className="da-row transition-colors" style={isOpen ? { background: "var(--rowOpen)" } : undefined}>
-                  <button onClick={() => setOpen(isOpen ? null : r.id)} className="da-tinth flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm transition-colors">
+                  <button onClick={() => setOpen(isOpen ? null : r.id)} className="da-tinth flex w-full items-center gap-3 px-4 py-3.5 text-left max-md:gap-2 max-md:px-3 text-sm transition-colors">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: vcol, boxShadow: `0 0 8px ${vcol}99` }} />
-                    <span className="w-24 shrink-0 truncate font-semibold">{nm.section(r.section)} Q{r.no}</span>
+                    <span className="w-24 shrink-0 truncate font-semibold max-md:w-20 max-md:text-xs">{nm.section(r.section)} Q{r.no}</span>
                     <span className="min-w-0 flex-1 truncate text-[var(--mute)]">{r.chapterTagged ? r.chapterName : "Untagged"}{r.topicTagged ? ` › ${r.topicName}` : ""}</span>
                     {hasTime && (
                       <span className="relative hidden h-2 w-24 shrink-0 rounded-full bg-[var(--well)] md:block" title="Your time against the topper's">

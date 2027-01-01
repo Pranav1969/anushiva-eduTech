@@ -19,17 +19,17 @@ export default function DashboardHeader({ student, onLogout, subtitle }: Dashboa
   const [profileOpen, setProfileOpen] = useState(false);
 
   return (
-    <div className={`relative p-6 md:p-8 rounded-2xl border shadow-xl overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4 ${t.panel}`}>
+    <div className={`relative p-6 md:p-8 rounded-2xl max-md:p-4 max-md:gap-3 border shadow-xl overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4 ${t.panel}`}>
       <div className="absolute top-0 right-0 w-[320px] h-full bg-gradient-to-l from-[#2563EB]/5 to-transparent pointer-events-none" />
 
       <div className="space-y-2 max-w-2xl relative z-10">
-        <div className={`inline-flex items-center gap-2 px-3 py-1 border ${t.accent.soft} ${t.accent.text} text-[11px] font-bold uppercase tracking-wider rounded-md`}>
+        <div className={`inline-flex items-center gap-2 px-3 py-1 border max-md:hidden ${t.accent.soft} ${t.accent.text} text-[11px] font-bold uppercase tracking-wider rounded-md`}>
           <Sparkles size={12} className="animate-pulse" /> Authorized Terminal Workspace
         </div>
-        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight flex flex-wrap items-center gap-2">
+        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight max-md:text-xl flex flex-wrap items-center gap-2">
           <span className={t.text.heading}>Welcome Back,</span> <span className={`${t.accent.text} drop-shadow-[0_0_15px_rgba(37,99,235,0.2)]`}>{student.name}</span>
         </h1>
-        <p className={`${t.text.muted} text-xs md:text-sm leading-relaxed`}>
+        <p className={`${t.text.muted} text-xs md:text-sm leading-relaxed max-md:hidden`}>
           {subtitle || "Review your customized assignment space, tracking progress metrics allocated explicitly to your account identity."}
         </p>
       </div>

@@ -740,7 +740,7 @@ export default function StudyDesk({ currentSection, fullHeight = false, onClose,
                 : topic ? `Ask anything about ${short(topic, 28)}...`
                 : "Ask a question..."
             }
-            className="w-full bg-transparent pl-4 pr-12 py-4 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none disabled:opacity-60"
+            className="max-md:!text-base w-full bg-transparent pl-4 pr-12 py-4 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none disabled:opacity-60"
           />
           <button
             type="submit"

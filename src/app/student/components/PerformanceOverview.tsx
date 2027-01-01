@@ -40,7 +40,7 @@ export default function PerformanceOverview({ completed, total, avgScore, chapte
       {/* Top Row Grid - Standard Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Completion Velocity */}
-        <div className={`${t.ui.statCard} border rounded-2xl p-6 flex items-center justify-between`}>
+        <div className={`${t.ui.statCard} border rounded-2xl p-6 max-md:p-4 flex items-center justify-between`}>
           <div className="space-y-1">
             <h4 className={`text-xs font-bold uppercase tracking-wider ${t.text.muted}`}>Completion Velocity</h4>
             <p className={`text-2xl font-black ${t.ui.textStrong}`}>{completionRate}%</p>
@@ -54,7 +54,7 @@ export default function PerformanceOverview({ completed, total, avgScore, chapte
         </div>
 
         {/* Mean Efficiency Accuracy */}
-        <div className={`${t.ui.statCard} border rounded-2xl p-6 flex items-center justify-between`}>
+        <div className={`${t.ui.statCard} border rounded-2xl p-6 max-md:p-4 flex items-center justify-between`}>
           <div className="space-y-1">
             <h4 className={`text-xs font-bold uppercase tracking-wider ${t.text.muted}`}>Mean Efficiency</h4>
             <p className={`text-2xl font-black ${t.ui.textStrong}`}>{avgScore}%</p>
@@ -66,7 +66,7 @@ export default function PerformanceOverview({ completed, total, avgScore, chapte
         </div>
 
         {/* Active Syllabus Status */}
-        <div className={`${t.ui.statCard} border rounded-2xl p-6 flex items-center gap-4`}>
+        <div className={`${t.ui.statCard} border rounded-2xl p-6 max-md:p-4 flex items-center gap-4`}>
           <div className={`w-12 h-12 rounded-xl border flex items-center justify-center ${t.ui.indigoIconBox}`}><Shield size={20} /></div>
           <div className="space-y-0.5">
             <h4 className={`text-xs font-bold uppercase tracking-wider ${t.text.muted}`}>Active Syllabus Status</h4>

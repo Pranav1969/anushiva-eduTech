@@ -19,11 +19,11 @@ export default function TestCard({ test }: TestCardProps) {
   const isPremium = test.required_plan === "premium";
 
   const actionBase =
-    "h-8 w-full rounded-lg flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider leading-none transition-all duration-200";
+    "h-8 w-full rounded-lg max-sm:h-11 max-sm:text-xs flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider leading-none transition-all duration-200";
 
   return (
     <div
-      className={`relative rounded-xl overflow-hidden flex flex-col h-full min-h-[180px] p-3.5 shadow-md group transition-all duration-300 border ${
+      className={`relative rounded-xl overflow-hidden flex flex-col h-full min-h-[180px] p-3.5 max-sm:min-h-0 shadow-md group transition-all duration-300 border ${
         isPremium ? t.ui.premiumCard : t.ui.testCard
       }`}
     >

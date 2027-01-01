@@ -12,12 +12,12 @@ interface StatsCardsProps {
 
 export default function StatsCards({ total, completed, pending, avgScore }: StatsCardsProps) {
   const { theme: t } = useTheme();
-  const CARD = `${t.ui.statSolid} border p-4 rounded-xl flex items-center gap-3`;
+  const CARD = `${t.ui.statSolid} border p-4 rounded-xl flex items-center gap-3 max-sm:p-3 max-sm:gap-2`;
   const LABEL = `${t.text.faint} text-[9px] uppercase font-bold tracking-wider`;
   const VALUE = `text-base font-black ${t.ui.textStrong}`;
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-in fade-in duration-500">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-sm:gap-2 animate-in fade-in duration-500">
       <div className={CARD}>
         <div className={`p-2 rounded-lg border ${t.ui.iconBlue}`}><Target size={16} /></div>
         <div>

@@ -117,14 +117,14 @@ export function SelectionAskPopover({
       <div
         // keeps the text selected while the student taps a button
         onMouseDown={(e) => e.preventDefault()}
-        style={{ position: "fixed", top: pos.top, left: pos.left, width: 320, zIndex: 80, animation: "guruPop .18s ease-out" }}
+        style={{ position: "fixed", top: pos.top, left: pos.left, width: 320, maxWidth: "calc(100vw - 16px)", zIndex: 80, animation: "guruPop .18s ease-out" }}
         className="rounded-2xl border border-amber-500/30 bg-[#0A0D16]/95 backdrop-blur-xl shadow-[0_10px_40px_-8px_rgba(245,158,11,0.35)] p-2"
       >
-        <div className="flex items-center gap-1.5 px-1 pb-1.5 text-[10px] font-bold text-amber-400 tracking-wide">
+        <div className="flex items-center gap-1.5 max-sm:flex-wrap px-1 pb-1.5 text-[10px] font-bold text-amber-400 tracking-wide">
           <Sparkles className="w-3 h-3" />
           {sel.kind === "word" ? "New word? Guruji can explain it" : "Want this made easier? Ask Guruji"}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 max-sm:flex-wrap">
           <button className={btn} onClick={() => fire("explain")}>
             <Sparkles className="w-3 h-3" /> Explain simply
           </button>

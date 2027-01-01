@@ -451,7 +451,7 @@ function StudentDashboardInner() {
   }
 
   return (
-    <main className={`min-h-screen p-4 md:p-6 relative overflow-x-hidden font-sans antialiased transition-all duration-500 ease-in-out ${dashboardFocus === "notes" ? t.pageNotes : t.page}`}>
+    <main className={`min-h-screen p-4 md:p-6 max-md:p-3 max-md:pb-24 relative overflow-x-hidden font-sans antialiased transition-all duration-500 ease-in-out ${dashboardFocus === "notes" ? t.pageNotes : t.page}`}>
 
             {dashboardFocus === "assessments" && (
         <>
@@ -468,7 +468,7 @@ function StudentDashboardInner() {
         <BrandBar tone={dashboardFocus === "notes" && t.mode === "light" ? "light" : undefined} />
 
         {/* ANIMATED HEADER COLLAPSE: Shrinks down when reading notes to save space */}
-        <div className={`transition-all duration-500 ease-in-out transform origin-top overflow-hidden ${
+        <div className={`transition-all duration-500 ease-in-out transform origin-top overflow-hidden max-md:!overflow-visible max-md:![transform:none] max-md:![translate:none] max-md:![scale:none] ${
           dashboardFocus === "notes" ? "max-h-0 opacity-0 scale-y-95 pointer-events-none mb-0" : "max-h-[300px] opacity-100 scale-y-100 mb-2"
         }`}>
           <DashboardHeader student={student} onLogout={handleLogout} />
@@ -479,31 +479,32 @@ function StudentDashboardInner() {
 
         {/* Workspace Mode Sub-Navigation System */}
         <div className={`flex items-center justify-between border-b pb-1 ${dashboardFocus === "notes" ? t.dash.barBorderNotes : t.dash.barBorder}`}>
-          <div className="flex gap-6">
+          <div className="flex gap-6 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:gap-0 max-md:px-2 max-md:pt-1 max-md:pb-[env(safe-area-inset-bottom)]">
+<span aria-hidden className={`md:hidden absolute inset-0 -z-10 border-t ${t.panel}`} />
             <button
               onClick={() => setDashboardFocus("assessments")}
-              className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all duration-300 ${
+              className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:py-2 max-md:text-[10px] max-md:normal-case max-md:tracking-normal max-md:text-center transition-all duration-300 ${
                 dashboardFocus === "assessments" ? t.dash.tabAssessActive : t.dash.tabAssessIdle
               }`}
             >
-              <GraduationCap className="w-4 h-4" /> Examination Center
+              <GraduationCap className="w-4 h-4" /> <span className="max-md:hidden">Examination Center</span><span className="md:hidden">Tests</span>
             </button>
 
             <button
               onClick={() => setDashboardFocus("notes")}
-              className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all duration-300 ${
+              className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:py-2 max-md:text-[10px] max-md:normal-case max-md:tracking-normal max-md:text-center transition-all duration-300 ${
                 dashboardFocus === "notes" ? t.dash.tabNotesActive : t.dash.tabNotesIdle
               }`}
             >
-              <BookOpen className="w-4 h-4" /> Revision Notes Module
+              <BookOpen className="w-4 h-4" /> <span className="max-md:hidden">Revision Notes Module</span><span className="md:hidden">Notes</span>
             </button>
 
             {/* Current Affairs Trigger Routing Action Link */}
             <button
               onClick={() => router.push("/student/current-affairs")}
-              className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all duration-300 ${t.dash.tabCurrentAffairs}`}
+              className={`pb-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 border-b-2 max-md:flex-1 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:py-2 max-md:text-[10px] max-md:normal-case max-md:tracking-normal max-md:text-center transition-all duration-300 ${t.dash.tabCurrentAffairs}`}
             >
-              <Newspaper className="w-4 h-4" /> Current Affairs & GK
+              <Newspaper className="w-4 h-4" /> <span className="max-md:hidden">Current Affairs & GK</span><span className="md:hidden">Current GK</span>
             </button>
           </div>
 
