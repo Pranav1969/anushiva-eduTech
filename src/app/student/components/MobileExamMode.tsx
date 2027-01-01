@@ -49,8 +49,8 @@ const CSS = `
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: #337ab7; color: #fff; font-weight: 800; border-radius: 4px; }
 
   /* question palette becomes a slide-in panel */
-  ${SIDE} { display: none; position: absolute; top: 0; right: 0; bottom: 0; width: 260px; z-index: 50; overflow-y: auto; box-shadow: -8px 0 24px rgba(0,0,0,.35); }
-  ${R}[data-palette] > nav + div > div:last-child { display: flex; }
+  ${SIDE} { display: none; position: absolute; top: 0; right: 0; bottom: 0; width: 260px; z-index: 50; overflow-y: scroll; touch-action: none; overscroll-behavior: contain; padding-bottom: 24px; box-shadow: -8px 0 24px rgba(0,0,0,.35); }
+  ${R}[data-palette] > nav + div > div:last-child { display: block; }
   ${SIDE} > div:first-child, ${SIDE} > div:last-child { display: none; }
   ${SIDE} > div:nth-child(4) { flex: none; overflow: visible; padding: 12px; }
 }
@@ -76,8 +76,29 @@ export default function MobileExamMode() {
     const close = (e: Event) => {
       if ((e.target as HTMLElement).closest("nav + div > div:last-child button")) setOpen(false);
     };
+    // Finger scrolling for the panel. Done by hand because native swiping can fail on a rotated screen.
+    let panel: HTMLElement | null = null;
+    let last = { x: 0, y: 0 };
+    const start = (e: TouchEvent) => {
+      panel = (e.target as HTMLElement).closest<HTMLElement>("nav + div > div:last-child");
+      last = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    };
+    const move = (e: TouchEvent) => {
+      if (!panel) return;
+      const { clientX: x, clientY: y } = e.touches[0];
+      // turned screen: the panel's "down" direction runs across the phone
+      panel.scrollTop += window.matchMedia(PORTRAIT).matches ? x - last.x : last.y - y;
+      last = { x, y };
+    };
+
     main.addEventListener("click", close);
-    return () => main.removeEventListener("click", close);
+    main.addEventListener("touchstart", start, { passive: true });
+    main.addEventListener("touchmove", move, { passive: true });
+    return () => {
+      main.removeEventListener("click", close);
+      main.removeEventListener("touchstart", start);
+      main.removeEventListener("touchmove", move);
+    };
   }, [open]);
 
   return (
