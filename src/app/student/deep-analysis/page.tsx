@@ -18,6 +18,7 @@ import { useStudentSession } from "@/utils/auth";
 import { getVerdict, resolveTaxonomy, Verdict } from "../components/resultMeta";
 import { BRAND, Wordmark, CardMark, StarMark } from "../components/AnushivaBrand";
 import { useTheme } from "../theme/ThemeProvider";
+import { useLang, useNames, localize, LanguageToggle } from "@/utils/i18n";
 
 const UPGRADE_ROUTE = "/student/upgrade"; // <- change to your pricing / plans page
 
@@ -591,6 +592,8 @@ function DeepAnalysisCore() {
   const [shortcutOn, setShortcutOn] = useState<Record<string, boolean>>({});
   const [vaulting, setVaulting] = useState(false);
   const [activeNav, setActiveNav] = useState("");
+  const { lang, tr } = useLang();
+  const nm = useNames(qs);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
@@ -604,9 +607,9 @@ function DeepAnalysisCore() {
     (async () => {
       try {
         const [t, q, a, l, b] = await Promise.all([
-          supabase.from("tests").select("test_name, section_settings").eq("id", testId).single(),
+          supabase.from("tests").select("test_name, section_settings, i18n").eq("id", testId).single(),
           supabase.from("questions")
-            .select("id, question_text, option_a, option_b, option_c, option_d, option_e, correct_option, explanation, shortcut_explanation, shortcut_video_url, section, chapter, topic_name, chapter_id, topic_id, created_at")
+            .select("id, question_text, option_a, option_b, option_c, option_d, option_e, correct_option, explanation, shortcut_explanation, shortcut_video_url, i18n, section, chapter, topic_name, chapter_id, topic_id, created_at")
             .eq("test_id", testId).order("created_at", { ascending: true }),
           supabase.from("attempts").select("score, answers_matrix").eq("test_id", testId).eq("student_id", session.id).maybeSingle(),
           supabase.from("attempt_time_logs").select("per_question, timeline, total_seconds").eq("test_id", testId).eq("student_id", session.id).maybeSingle(),
@@ -662,14 +665,14 @@ function DeepAnalysisCore() {
       return {
         id: q.id, no: counters[section], section, ...base,
         avg: b.avg_time ?? null,
-        chapterKey: tax[i].chapterKey, chapterName: tax[i].chapterName, chapterTagged: tax[i].chapterTagged,
-        topicName: tax[i].topicName, topicTagged: tax[i].topicTagged,
+        chapterKey: tax[i].chapterKey, chapterName: nm.name(q.chapter_id, tax[i].chapterName), chapterTagged: tax[i].chapterTagged,
+        topicName: nm.name(q.topic_id, tax[i].topicName), topicTagged: tax[i].topicTagged,
         insight: hasTime ? insightFor(base) : null,
         trap: hasTime && ((verdict !== "correct" && base.you >= 90) || (verdict === "correct" && hasTop && base.you >= base.top! * 3 && base.you >= 40)),
-        q,
+        q: localize(q, lang),
       } as Row;
     });
-  }, [qs, bench, log, answers, hasTime]);
+  }, [qs, bench, log, answers, hasTime, lang, nm]);
 
   const agg = useMemo(() => {
     const sumTime = (f: (r: Row) => boolean) => rows.filter(f).reduce((a, r) => a + r.you, 0);
@@ -823,9 +826,10 @@ function DeepAnalysisCore() {
           <nav className="da-scroll flex flex-1 gap-1.5 overflow-x-auto">
             {navItems.map(([id, l]) => (
               <button key={id} onClick={() => jump(id)} className="da-chip da-hrh da-tinth shrink-0 rounded-full border border-transparent px-3.5 py-1.5 text-xs font-semibold text-[var(--mute)] hover:text-[var(--ink)]"
-                style={activeNav === id ? { color: C.goldText, background: "rgba(212,175,55,.1)", borderColor: "rgba(212,175,55,.35)" } : undefined}>{l}</button>
+                style={activeNav === id ? { color: C.goldText, background: "rgba(212,175,55,.1)", borderColor: "rgba(212,175,55,.35)" } : undefined}>{tr(l)}</button>
             ))}
           </nav>
+          <LanguageToggle />
           <span className="da-shimmer hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold sm:flex" style={{ color: C.goldText, borderColor: "rgba(212,175,55,.4)", background: "rgba(212,175,55,.08)" }}><Crown size={12} /> Premium</span>
         </div>
       </div>
@@ -840,7 +844,7 @@ function DeepAnalysisCore() {
           {isTopper && <div className="relative mb-6"><TopperBanner cohort={Number(bench?.cohort_size)} name={studentName} joint={jointTopper} /></div>}
           <p className="relative flex flex-wrap items-center gap-2.5 pt-1 text-sm text-[var(--mute)]">
             <span className="da-live" />
-            <span className="font-semibold text-[var(--ink)]">{test?.test_name}</span>
+            <span className="font-semibold text-[var(--ink)]">{localize(test, lang)?.test_name}</span>
             {isTopper
               ? <span className="da-medal inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-extrabold text-[#0B1220]"><Trophy size={12} /> Rank {bench?.my_rank} of {bench?.cohort_size}</span>
               : <span className="da-hr2 da-tint rounded-full border px-3 py-0.5 text-xs">rank {bench?.my_rank} of {bench?.cohort_size}</span>}
@@ -945,13 +949,13 @@ function DeepAnalysisCore() {
         {hasTime && (
           <>
             {/* ===================== TIME OVERLAY ===================== */}
-            <Card id="time" brand title="Your time on every question" note="Bars are your time, coloured by result. The champagne line is the topper median and the shaded dashed area is the average aspirant. The strip underneath shows where you were slower (coral) or faster (green) than the topper.">
+            <Card id="time" brand title={tr("Your time on every question")} note="Bars are your time, coloured by result. The champagne line is the topper median and the shaded dashed area is the average aspirant. The strip underneath shows where you were slower (coral) or faster (green) than the topper.">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-1.5">
                   {sections.map((s, i) => (
                     <button key={s} onClick={() => setSecIdx(i)} className="da-chip rounded-full border px-3.5 py-1.5 text-xs font-bold"
                       style={i === secIdx ? { background: C.hues[i % C.hues.length], color: "#0B1220", borderColor: "transparent", boxShadow: `0 8px 22px -8px ${C.hues[i % C.hues.length]}99` } : { borderColor: "var(--hair2)", color: "var(--mute)" }}>
-                      {s}
+                      {nm.section(s)}
                     </button>
                   ))}
                 </div>
@@ -1000,7 +1004,7 @@ function DeepAnalysisCore() {
             </Card>
 
             {/* ===================== TOPPER ROUTE ===================== */}
-            <Card id="route" brand title="The topper's route through the paper" note="Each block is one visit to a question, coloured by section and sized by time. Your lane has a result strip underneath: green correct, coral wrong, grey skipped. Hover a block for details.">
+            <Card id="route" brand title={tr("The topper's route through the paper")} note="Each block is one visit to a question, coloured by section and sized by time. Your lane has a result strip underneath: green correct, coral wrong, grey skipped. Hover a block for details.">
               {topSegs.length ? (
                 <>
                   <div className="relative space-y-3">
@@ -1031,13 +1035,13 @@ function DeepAnalysisCore() {
 
             {/* ===================== EGO TRAPS + COACHING ===================== */}
             <div id="coach" className="grid scroll-mt-20 gap-6 lg:grid-cols-5">
-              <Card title="Ego traps" note="Questions that held you for 90 seconds or more without giving marks." className="lg:col-span-2">
+              <Card title={tr("Ego traps")} note="Questions that held you for 90 seconds or more without giving marks." className="lg:col-span-2">
                 {agg.egoTraps.length ? (
                   <ul className="space-y-2">
                     {agg.egoTraps.slice(0, 8).map((r) => (
                       <li key={r.id} className="da-tile da-hr rounded-xl border bg-[var(--well)]/60 px-3.5 py-3 text-sm">
                         <div className="flex items-center justify-between gap-3">
-                          <span className="truncate">{r.section} · Q{r.no}</span>
+                          <span className="truncate">{nm.section(r.section)} · Q{r.no}</span>
                           <span className="da-num shrink-0 font-bold" style={{ color: C.bad }}>{fmt(r.you)}{r.top ? <span className="ml-1 text-xs font-medium text-[var(--mute)]">vs {secs(r.top)}</span> : null}</span>
                         </div>
                         <div className="mt-2 h-1.5 rounded-full bg-[var(--well)]">
@@ -1048,7 +1052,7 @@ function DeepAnalysisCore() {
                   </ul>
                 ) : <p className="flex items-center gap-2 text-sm text-[var(--mute)]"><CheckCircle2 size={15} style={{ color: C.good }} /> None. You cut losses on time.</p>}
               </Card>
-              <Card title="Coaching notes" note="Generated from your time, your result and how the top scorers handled each question." className="lg:col-span-3">
+              <Card title={tr("Coaching notes")} note="Generated from your time, your result and how the top scorers handled each question." className="lg:col-span-3">
                 <ul className="da-scroll max-h-[330px] space-y-2 overflow-y-auto pr-1">
                   {rows.filter((r) => r.insight).slice(0, 25).map((r) => {
                     const tone = r.insight!.tone === "warn" ? C.bad : r.insight!.tone === "tip" ? C.warn : C.good;
@@ -1057,7 +1061,7 @@ function DeepAnalysisCore() {
                       <li key={r.id} className="da-tile da-hr relative flex gap-3 overflow-hidden rounded-xl border bg-[var(--well)]/60 p-3.5 pl-4 text-sm">
                         <span aria-hidden className="absolute left-0 top-0 h-full w-[3px]" style={{ background: tone }} />
                         <ToneIcon size={16} className="relative mt-0.5 shrink-0" style={{ color: tone }} />
-                        <div className="relative"><span className="font-semibold">{r.section} · Q{r.no}</span><span className="ml-2 text-xs text-[var(--mute)]">{secs(r.you)}{r.top ? ` vs ${secs(r.top)}` : ""}</span><p className="mt-0.5 text-[var(--mute)]">{r.insight!.msg}</p></div>
+                        <div className="relative"><span className="font-semibold">{nm.section(r.section)} · Q{r.no}</span><span className="ml-2 text-xs text-[var(--mute)]">{secs(r.you)}{r.top ? ` vs ${secs(r.top)}` : ""}</span><p className="mt-0.5 text-[var(--mute)]">{r.insight!.msg}</p></div>
                       </li>
                     );
                   })}
@@ -1072,7 +1076,7 @@ function DeepAnalysisCore() {
         {chapters.length > 0 && (
           <div id="chapters" className="grid scroll-mt-20 gap-6 lg:grid-cols-2">
             {hasTime && (
-              <Card title="Speed against accuracy" note="Each dot is a chapter and bigger dots mean more questions. Top left is where you want to be. Bottom right is slow and wrong, which is where marks are leaking.">
+              <Card title={tr("Speed against accuracy")} note="Each dot is a chapter and bigger dots mean more questions. Top left is where you want to be. Bottom right is slow and wrong, which is where marks are leaking.">
                 <div className="h-[360px] rounded-2xl border da-hr bg-[var(--well)]/50 p-2">
                   <ResponsiveContainer width="100%" height="100%">
                     <ScatterChart margin={{ top: 14, right: 18, bottom: 22, left: -8 }}>
@@ -1097,7 +1101,7 @@ function DeepAnalysisCore() {
                 </div>
               </Card>
             )}
-            <Card title="Where you stand, chapter by chapter" note="The marker shows the share of other aspirants you beat in that chapter on this test. Coral is the bottom third, amber the middle, green the top." className={hasTime ? "" : "lg:col-span-2"}>
+            <Card title={tr("Where you stand, chapter by chapter")} note="The marker shows the share of other aspirants you beat in that chapter on this test. Coral is the bottom third, amber the middle, green the top." className={hasTime ? "" : "lg:col-span-2"}>
               <ul className="da-scroll max-h-[360px] space-y-5 overflow-y-auto pr-1">
                 {[...chapters].sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101)).map((c) => (
                   <li key={c.key}>
@@ -1118,7 +1122,7 @@ function DeepAnalysisCore() {
 
         {/* ===================== SECTIONAL MARKS ===================== */}
         {sectionBench.length > 0 && (
-          <Card id="marks" brand title="Sectional marks against the field" note="Marks per section after negative marking. Blue is you, the white tick is the median aspirant and the champagne marker is the topper average.">
+          <Card id="marks" brand title={tr("Sectional marks against the field")} note="Marks per section after negative marking. Blue is you, the white tick is the median aspirant and the champagne marker is the topper average.">
             <div className={`grid gap-8 ${radarData.length >= 3 ? "lg:grid-cols-5" : ""}`}>
               <div className={`space-y-7 ${radarData.length >= 3 ? "lg:col-span-3" : ""}`}>
                 {sectionBench.map((s) => {
@@ -1128,7 +1132,7 @@ function DeepAnalysisCore() {
                   return (
                     <div key={s.sec}>
                       <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
-                        <span className="font-semibold">{s.sec}</span>
+                        <span className="font-semibold">{nm.section(s.sec)}</span>
                         <span className="da-num text-xs text-[var(--mute)]">you <b className="text-[var(--ink)]">{s.my_score}</b> · median {s.median_score}{s.top_score != null ? ` · topper ${s.top_score}` : ""} · of {max}</span>
                       </div>
                       <div className="da-i6 relative h-8 rounded-full bg-[var(--well)]">
@@ -1169,7 +1173,7 @@ function DeepAnalysisCore() {
         )}
 
         {/* ===================== MISTAKE VAULT ===================== */}
-        <Card id="vault" title="Mistake vault" note="Everything you got wrong or skipped, grouped by chapter and topic. One click turns it into a fresh practice test.">
+        <Card id="vault" title={tr("Mistake vault")} note="Everything you got wrong or skipped, grouped by chapter and topic. One click turns it into a fresh practice test.">
           {mistakeCount === 0 ? (
             <p className="flex items-center gap-2 text-sm text-[var(--mute)]"><CheckCircle2 size={15} style={{ color: C.good }} /> No mistakes on this test.</p>
           ) : (
@@ -1193,12 +1197,12 @@ function DeepAnalysisCore() {
         </Card>
 
         {/* ===================== LEDGER ===================== */}
-        <Card id="ledger" title="Question ledger" note="Your personal solution sheet. Open any row for the answer, the explanation and the shortcut method."
+        <Card id="ledger" title={tr("Question ledger")} note="Your personal solution sheet. Open any row for the answer, the explanation and the shortcut method."
           footer={<ReportFooter student={session?.name} test={test?.test_name} verified={bench?.clean_count} reportId={`${String(testId).slice(0, 4)}${String(session?.id).slice(0, 4)}`.toUpperCase()} />}>
           <div className="mb-4 flex flex-wrap gap-1.5">
             {([["all", "All"], ["traps", "Time traps"], ["wrong", "Wrong"], ["skipped", "Skipped"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => setLedgerFilter(k)} className="da-chip rounded-full border px-3.5 py-1.5 text-xs font-bold"
-                style={ledgerFilter === k ? { background: C.gold, color: "#0B1220", borderColor: "transparent" } : { borderColor: "var(--hair2)", color: "var(--mute)" }}>{l}</button>
+                style={ledgerFilter === k ? { background: C.gold, color: "#0B1220", borderColor: "transparent" } : { borderColor: "var(--hair2)", color: "var(--mute)" }}>{tr(l)}</button>
             ))}
           </div>
           <div className="da-divide divide-y divide-[var(--hair)] overflow-hidden rounded-2xl border da-hr">
@@ -1213,7 +1217,7 @@ function DeepAnalysisCore() {
                 <div key={r.id} className="da-row transition-colors" style={isOpen ? { background: "var(--rowOpen)" } : undefined}>
                   <button onClick={() => setOpen(isOpen ? null : r.id)} className="da-tinth flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm transition-colors">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: vcol, boxShadow: `0 0 8px ${vcol}99` }} />
-                    <span className="w-24 shrink-0 truncate font-semibold">{r.section.slice(0, 10)} Q{r.no}</span>
+                    <span className="w-24 shrink-0 truncate font-semibold">{nm.section(r.section)} Q{r.no}</span>
                     <span className="min-w-0 flex-1 truncate text-[var(--mute)]">{r.chapterTagged ? r.chapterName : "Untagged"}{r.topicTagged ? ` › ${r.topicName}` : ""}</span>
                     {hasTime && (
                       <span className="relative hidden h-2 w-24 shrink-0 rounded-full bg-[var(--well)] md:block" title="Your time against the topper's">

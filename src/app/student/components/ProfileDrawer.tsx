@@ -49,9 +49,119 @@ export interface StudentProfile {
 const UPGRADE_HREF = "/student/upgrade";
 const PROFILE_HREF = "/student/profile";
 
+// Plan ladder, lowest to highest. Premium is the top tier.
+const PLAN_ORDER = ["free", "silver", "gold", "premium"];
+
 // Only these columns are ever requested for the drawer.
 const PROFILE_COLUMNS =
   "id, name, username, exam, state, district, gender, date_of_birth, phone, phone_verified, email, email_verified, current_plan, plan_expires_at, created_at";
+
+/* ------------------------------------------------------------------ */
+/*  Plan colours (match the pricing page), separate for light / dark.  */
+/*  Class names are written out in full so Tailwind keeps them.        */
+/* ------------------------------------------------------------------ */
+interface PlanStyle {
+  bar: string; // thin accent line on top of the card
+  card: string; // card border + background tint
+  icon: string; // gradient icon box / avatar
+  title: string; // plan name colour
+  btn: string; // gradient button (text, shadow included)
+}
+
+const PLAN_STYLES: Record<string, { light: PlanStyle; dark: PlanStyle }> = {
+  free: {
+    light: {
+      bar: "from-emerald-400 to-teal-500",
+      card: "border-emerald-300 bg-gradient-to-br from-emerald-50 to-white",
+      icon: "bg-gradient-to-br from-emerald-400 to-teal-600",
+      title: "text-emerald-700",
+      btn: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-emerald-500/25",
+    },
+    dark: {
+      bar: "from-emerald-400 to-teal-500",
+      card: "border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent",
+      icon: "bg-gradient-to-br from-emerald-400 to-teal-600",
+      title: "text-emerald-300",
+      btn: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-emerald-500/20",
+    },
+  },
+  silver: {
+    light: {
+      bar: "from-slate-300 to-slate-500",
+      card: "border-slate-300 bg-gradient-to-br from-slate-100 to-white",
+      icon: "bg-gradient-to-br from-slate-400 to-slate-600",
+      title: "text-slate-700",
+      btn: "bg-gradient-to-r from-slate-500 to-slate-600 text-white shadow-slate-500/25",
+    },
+    dark: {
+      bar: "from-slate-300 to-slate-500",
+      card: "border-slate-400/30 bg-gradient-to-br from-slate-400/10 to-transparent",
+      icon: "bg-gradient-to-br from-slate-300 to-slate-500",
+      title: "text-slate-200",
+      btn: "bg-gradient-to-r from-slate-500 to-slate-600 text-white shadow-slate-400/20",
+    },
+  },
+  gold: {
+    light: {
+      bar: "from-yellow-400 to-orange-500",
+      card: "border-amber-300 bg-gradient-to-br from-amber-50 to-white",
+      icon: "bg-gradient-to-br from-yellow-400 to-amber-600",
+      title: "text-amber-700",
+      btn: "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-amber-500/30",
+    },
+    dark: {
+      bar: "from-yellow-400 to-orange-500",
+      card: "border-amber-500/40 bg-gradient-to-br from-amber-500/10 to-transparent",
+      icon: "bg-gradient-to-br from-yellow-400 to-amber-600",
+      title: "text-amber-300",
+      btn: "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-amber-500/25",
+    },
+  },
+  premium: {
+    light: {
+      bar: "from-fuchsia-500 to-purple-600",
+      card: "border-purple-300 bg-gradient-to-br from-purple-50 to-white",
+      icon: "bg-gradient-to-br from-fuchsia-500 to-purple-600",
+      title: "text-purple-700",
+      btn: "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-purple-500/30",
+    },
+    dark: {
+      bar: "from-fuchsia-500 to-purple-600",
+      card: "border-purple-500/40 bg-gradient-to-br from-purple-500/10 to-transparent",
+      icon: "bg-gradient-to-br from-fuchsia-500 to-purple-600",
+      title: "text-purple-300",
+      btn: "bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-purple-500/25",
+    },
+  },
+};
+
+/* Detects light / dark from the <html> element (class or data attribute),
+   and falls back to the system preference. If your ThemeProvider already
+   exposes the mode, you can replace this hook with that value. */
+function useIsDark() {
+  const [dark, setDark] = useState(true);
+
+  useEffect(() => {
+    const read = () => {
+      const els = [document.documentElement, document.body];
+      for (const el of els) {
+        const attr = el.getAttribute("data-theme") || el.getAttribute("data-mode") || "";
+        if (el.classList.contains("dark") || attr === "dark") return true;
+        if (el.classList.contains("light") || attr === "light") return false;
+      }
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    };
+
+    setDark(read());
+    const obs = new MutationObserver(() => setDark(read()));
+    const opts = { attributes: true, attributeFilter: ["class", "data-theme", "data-mode"] };
+    obs.observe(document.documentElement, opts);
+    obs.observe(document.body, opts);
+    return () => obs.disconnect();
+  }, []);
+
+  return dark;
+}
 
 /* ------------------------------ helpers ----------------------------- */
 const fmtDate = (iso?: string | null) =>
@@ -132,6 +242,7 @@ interface ProfileDrawerProps {
 
 export default function ProfileDrawer({ open, onClose, student: base }: ProfileDrawerProps) {
   const { theme: t } = useTheme();
+  const isDark = useIsDark();
   const [mounted, setMounted] = useState(false);
   const [fetched, setFetched] = useState<StudentProfile | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -203,6 +314,17 @@ export default function ProfileDrawer({ open, onClose, student: base }: ProfileD
 
   const plan = (student.current_plan || "free").toLowerCase();
   const isFree = plan === "free";
+  const isTop = plan === "premium"; // highest tier: no upgrade possible
+  const canUpgrade = !isTop;
+  const planIdx = PLAN_ORDER.indexOf(plan);
+  const nextPlan = planIdx >= 0 && planIdx < PLAN_ORDER.length - 1 ? PLAN_ORDER[planIdx + 1] : null;
+  const upgradeLabel = nextPlan ? `Upgrade to ${cap(nextPlan)}` : "Upgrade your plan";
+
+  // Colours for the current plan, and for the plan the upgrade button leads to.
+  const mode = isDark ? "dark" : "light";
+  const s = (PLAN_STYLES[plan] ?? PLAN_STYLES.free)[mode];
+  const nextStyle = (PLAN_STYLES[nextPlan ?? plan] ?? PLAN_STYLES.free)[mode];
+
   const left = daysUntil(student.plan_expires_at);
   const expired = !isFree && left !== null && left < 0;
   const expiringSoon = !isFree && left !== null && left >= 0 && left <= 7;
@@ -247,7 +369,7 @@ export default function ProfileDrawer({ open, onClose, student: base }: ProfileD
           {/* identity */}
           <div className="flex items-center gap-4">
             <div className="relative">
-              <div className={`flex h-16 w-16 items-center justify-center rounded-2xl text-xl font-extrabold text-white shadow-lg ${t.ui.btnPrimary}`}>
+              <div className={`flex h-16 w-16 items-center justify-center rounded-2xl text-xl font-extrabold text-white shadow-lg ${s.icon}`}>
                 {initials(student.name) || <User size={22} />}
               </div>
               {student.phone_verified && (
@@ -292,34 +414,39 @@ export default function ProfileDrawer({ open, onClose, student: base }: ProfileD
 
               {/* plan */}
               {isFree ? (
-                <div className={`rounded-2xl border border-dashed p-4 ${t.panelDashed}`}>
+                <div className={`relative overflow-hidden rounded-2xl border border-dashed p-4 ${s.card}`}>
+                  <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${s.bar}`} />
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className={`text-xs ${t.text.faint}`}>Current plan</div>
-                      <div className={`text-lg font-extrabold ${t.text.heading}`}>Free</div>
+                      <div className={`text-lg font-extrabold ${s.title}`}>Free</div>
                       <p className={`mt-1 text-xs leading-relaxed ${t.text.muted}`}>
                         Upgrade to unlock premium tests, full notes and detailed performance insights.
                       </p>
                     </div>
-                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${t.amber.iconWrap} ${t.amber.icon}`}>
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md ${s.icon}`}>
                       <Sparkles size={18} />
                     </div>
                   </div>
                   <Link
                     href={UPGRADE_HREF}
                     onClick={onClose}
-                    className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-all active:scale-[0.98] ${t.ui.btnPrimary}`}
+                    className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-lg transition-all active:scale-[0.98] ${nextStyle.btn}`}
                   >
-                    <Crown size={15} /> Upgrade your plan
+                    <Crown size={15} /> {upgradeLabel}
                   </Link>
                 </div>
               ) : (
-                <div className={`rounded-2xl border p-4 shadow-lg ${t.ui.premiumCard}`}>
+                <div className={`relative overflow-hidden rounded-2xl border p-4 shadow-lg ${s.card}`}>
+                  <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${s.bar}`} />
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className={`text-xs ${t.text.faint}`}>Current plan</div>
-                      <div className={`flex items-center gap-2 text-lg font-extrabold ${t.ui.titlePremium}`}>
-                        <Crown size={16} className={t.amber.icon} /> {cap(plan)}
+                    <div className="flex items-center gap-3">
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md ${s.icon}`}>
+                        <Crown size={18} />
+                      </div>
+                      <div>
+                        <div className={`text-xs ${t.text.faint}`}>Current plan</div>
+                        <div className={`text-lg font-extrabold leading-tight ${s.title}`}>{cap(plan)}</div>
                       </div>
                     </div>
                     <span
@@ -344,13 +471,25 @@ export default function ProfileDrawer({ open, onClose, student: base }: ProfileD
                     )}
                   </div>
 
+                  {/* Renew / extend (any paid plan, when expired or about to expire) */}
                   {(expired || expiringSoon) && (
                     <Link
                       href={UPGRADE_HREF}
                       onClick={onClose}
-                      className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-all active:scale-[0.98] ${t.ui.btnPremium}`}
+                      className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-lg transition-all active:scale-[0.98] ${s.btn}`}
                     >
                       {expired ? "Renew your plan" : "Extend your plan"}
+                    </Link>
+                  )}
+
+                  {/* Upgrade to the next tier (Silver, Gold, but never Premium) */}
+                  {canUpgrade && (
+                    <Link
+                      href={UPGRADE_HREF}
+                      onClick={onClose}
+                      className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-lg transition-all active:scale-[0.98] ${nextStyle.btn}`}
+                    >
+                      <Sparkles size={15} /> {upgradeLabel}
                     </Link>
                   )}
                 </div>

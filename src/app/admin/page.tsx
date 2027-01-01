@@ -3,9 +3,10 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import {
   Loader2, Users, FolderPlus, UserPlus, Send, BarChart3, Database, BookOpen,
-  ArrowLeft, ShieldCheck, Layers, ListOrdered, FolderOpen, Sparkles, Tags,
+  ArrowLeft, ShieldCheck, Layers, ListOrdered, FolderOpen, Sparkles, Tags, Languages,
 } from "lucide-react";
 import { supabase } from "@/utils/supabase";
 
@@ -300,6 +301,13 @@ export default function AdminDashboard() {
                   <span>{label}</span>
                 </button>
               ))}
+              <Link
+                href="/admin/translations"
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded text-xs font-medium border bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800"
+              >
+                <Languages className="w-4 h-4" />
+                <span>Translate</span>
+              </Link>
             </div>
 
             <div className="bg-slate-950 border border-slate-700 rounded-lg p-4 min-h-[320px]">

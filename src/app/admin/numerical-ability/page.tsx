@@ -601,6 +601,7 @@ export default function AdminNumericalManager() {
               const t = finalTax(jsonTax, sectionNode);
               return {
                 question_text: item.question || "Untitled Question Item Prompt",
+                i18n: item.hi || item.mr ? { hi: item.hi || {}, mr: item.mr || {} } : {},
                 option_a: String(opts.A || opts.a || ""),
                 option_b: String(opts.B || opts.b || ""),
                 option_c: String(opts.C || opts.c || ""),

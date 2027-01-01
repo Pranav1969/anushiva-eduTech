@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { getVerdict, resolveTaxonomy } from "./resultMeta";
 import { useTheme } from "../theme/ThemeProvider";
+import { useLang, useNames, LanguageToggle } from "@/utils/i18n";
 
 interface Question {
   id: string;
@@ -312,6 +313,8 @@ export default function TestResultDiagnostics({
   answersMatrix = {},
 }: TestResultDiagnosticsProps) {
   const { theme } = useTheme();
+  const { tr } = useLang();
+  const nm = useNames(questions);
   const s = theme.mode === "dark" ? DARK_SKIN : LIGHT_SKIN;
 
   const [activeTab, setActiveTab] = useState<"overview" | "radar" | "chapters" | "all_topics">("overview");
@@ -352,7 +355,7 @@ export default function TestResultDiagnostics({
       let ch = chapterMap.get(tx.chapterKey);
       if (!ch) {
         ch = {
-          key: tx.chapterKey, name: tx.chapterName, tagged: tx.chapterTagged,
+          key: tx.chapterKey, name: nm.name(q.chapter_id, tx.chapterName), tagged: tx.chapterTagged,
           sections: new Set<string>(), c: mkCounter(), topics: new Map(),
         };
         chapterMap.set(tx.chapterKey, ch);
@@ -362,7 +365,7 @@ export default function TestResultDiagnostics({
 
       let tp = ch.topics.get(tx.topicKey);
       if (!tp) {
-        tp = { key: tx.topicKey, name: tx.topicName, tagged: tx.topicTagged, c: mkCounter() };
+        tp = { key: tx.topicKey, name: nm.name(q.topic_id, tx.topicName), tagged: tx.topicTagged, c: mkCounter() };
         ch.topics.set(tx.topicKey, tp);
       }
       bump(tp.c);
@@ -453,7 +456,7 @@ export default function TestResultDiagnostics({
       strongArea,
       weakArea,
     };
-  }, [questions, answersMatrix]);
+  }, [questions, answersMatrix, nm]);
 
   if (!questions || questions.length === 0) return null;
 
@@ -493,6 +496,7 @@ export default function TestResultDiagnostics({
 
   return (
     <div className="space-y-6 antialiased">
+      <LanguageToggle />
       {/* Counters Tiles */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
         <AnalyticMetricCard 
@@ -588,7 +592,7 @@ export default function TestResultDiagnostics({
                 {isSelected && <div className={`absolute left-0 top-1/4 h-1/2 w-[2px] rounded-r ${s.tabBar}`} />}
                 <Icon size={16} />
                 <div>
-                  <p className="text-xs font-bold tracking-wide">{tab.label}</p>
+                  <p className="text-xs font-bold tracking-wide">{tr(tab.label)}</p>
                   <p className={`text-[10px] ${s.tabDesc}`}>{tab.desc}</p>
                 </div>
               </button>

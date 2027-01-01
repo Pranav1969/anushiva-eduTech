@@ -6,6 +6,7 @@ import { CheckCircle2, XCircle, ArrowLeft, ShieldCheck, Crown, Timer } from "luc
 import TestResultDiagnostics from "./TestResultDiagnostics";
 import SolutionReviewExamView from "./SolutionReviewExamView";
 import { useTheme } from "../theme/ThemeProvider";
+import { useLang, localize, LanguageToggle } from "@/utils/i18n";
 
 interface Question {
   id: string;
@@ -185,6 +186,8 @@ export default function TestScorecardView({
   testName,
 }: TestScorecardViewProps) {
   const { theme } = useTheme();
+  const { lang, tr } = useLang();
+  const reviewQuestions = questions.map((q) => ({ ...localize(q, lang), content_blocks: localize(q.content_blocks, lang) }));
   const s = theme.mode === "dark" ? DARK_SKIN : LIGHT_SKIN;
 
   const accuracyPercentage = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
@@ -207,9 +210,10 @@ export default function TestScorecardView({
             className={`flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider border px-3 py-1.5 rounded-lg transition-all ${s.backBtn}`}
           >
             <ArrowLeft size={12} />
-            Back to Mock Dashboard
+            {tr("Back to Mock Dashboard")}
           </button>
 
+          <LanguageToggle />
           <div className={`flex items-center gap-1.5 font-mono text-[10px] px-2.5 py-1 rounded border ${s.idBadge}`}>
             <ShieldCheck size={12} className={s.idIcon} />
             TEST ID: {testId?.substring(0, 8).toUpperCase() || "MOCK-SESSION"}
@@ -243,13 +247,13 @@ export default function TestScorecardView({
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center font-mono">
                 <span className={`text-3xl font-black ${s.ringValue}`}>{accuracyPercentage}%</span>
-                <span className={`text-[10px] uppercase font-bold ${s.ringLabel}`}>Accuracy</span>
+                <span className={`text-[10px] uppercase font-bold ${s.ringLabel}`}>{tr("Accuracy")}</span>
               </div>
             </div>
 
             <div className="space-y-1">
               <h2 className={`text-base font-black ${s.scoreTitle}`}>
-                {isUrlViewMode ? "Performance Sheet Record" : "Mock Score Verification"}
+                {tr(isUrlViewMode ? "Performance Sheet Record" : "Mock Score Verification")}
               </h2>
               <p className={`text-xs max-w-[280px] mx-auto leading-normal ${s.scoreSub}`}>
                 {isPassed
@@ -270,17 +274,17 @@ export default function TestScorecardView({
               <div>
                 {isPassed ? (
                   <div className={`inline-flex items-center gap-1 border px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider ${s.badgePass}`}>
-                    <CheckCircle2 size={12} /> Passed Sectional Target
+                    <CheckCircle2 size={12} /> {tr("Passed Sectional Target")}
                   </div>
                 ) : (
                   <div className={`inline-flex items-center gap-1 border px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider ${s.badgeFail}`}>
-                    <XCircle size={12} /> Below Target Cutoff
+                    <XCircle size={12} /> {tr("Below Target Cutoff")}
                   </div>
                 )}
               </div>
 
               <h1 className={`text-2xl font-black tracking-tight ${s.h1}`}>
-                IBPS Exam Performance Analysis Card
+                {tr("IBPS Exam Performance Analysis Card")}
               </h1>
               <p className={`text-xs leading-relaxed max-w-2xl font-medium ${s.intro}`}>
                 This scorecard breaks down your answers by section and topic based on the standard banking pattern. Review the metrics below to optimize your time-management and accuracy parameters before your next actual attempt.
@@ -289,20 +293,20 @@ export default function TestScorecardView({
 
             <div className={`pt-4 border-t grid grid-cols-2 md:grid-cols-4 gap-3 text-left font-mono ${s.statsDivider}`}>
               <div className={`p-2.5 rounded-xl border ${s.statBox}`}>
-                <span className={`block text-[9px] font-bold uppercase ${s.statLabel}`}>Correct Score</span>
-                <span className={`text-base font-black ${s.statValueMain}`}>{score} <span className={`text-xs font-normal ${s.statUnit}`}>Marks</span></span>
+                <span className={`block text-[9px] font-bold uppercase ${s.statLabel}`}>{tr("Correct Score")}</span>
+                <span className={`text-base font-black ${s.statValueMain}`}>{score} <span className={`text-xs font-normal ${s.statUnit}`}>{tr("Marks")}</span></span>
               </div>
               <div className={`p-2.5 rounded-xl border ${s.statBox}`}>
-                <span className={`block text-[9px] font-bold uppercase ${s.statLabel}`}>Total Questions</span>
-                <span className={`text-base font-black ${s.statValueSoft}`}>{questions.length} <span className={`text-xs font-normal ${s.statUnit}`}>Items</span></span>
+                <span className={`block text-[9px] font-bold uppercase ${s.statLabel}`}>{tr("Total Questions")}</span>
+                <span className={`text-base font-black ${s.statValueSoft}`}>{questions.length} <span className={`text-xs font-normal ${s.statUnit}`}>{tr("Items")}</span></span>
               </div>
               <div className={`p-2.5 rounded-xl border ${s.statBox}`}>
-                <span className={`block text-[9px] font-bold uppercase ${s.statLabel}`}>Result Flag</span>
-                <span className={`text-base font-black ${isPassed ? s.flagPass : s.flagFail}`}>{isPassed ? 'QUALIFIED' : 'LOW SCORE'}</span>
+                <span className={`block text-[9px] font-bold uppercase ${s.statLabel}`}>{tr("Result Flag")}</span>
+                <span className={`text-base font-black ${isPassed ? s.flagPass : s.flagFail}`}>{tr(isPassed ? "QUALIFIED" : "LOW SCORE")}</span>
               </div>
               <div className={`p-2.5 rounded-xl border ${s.statBox}`}>
-                <span className={`block text-[9px] font-bold uppercase ${s.statLabel}`}>Negative Impact</span>
-                <span className={`text-base font-black ${s.statNegative}`}>Calculated</span>
+                <span className={`block text-[9px] font-bold uppercase ${s.statLabel}`}>{tr("Negative Impact")}</span>
+                <span className={`text-base font-black ${s.statNegative}`}>{tr("Calculated")}</span>
               </div>
             </div>
           </motion.div>
@@ -336,7 +340,7 @@ export default function TestScorecardView({
                 </div>
               </div>
               <span className={`shrink-0 rounded-lg px-4 py-2 text-xs font-black transition-transform group-hover:scale-[1.03] ${s.premiumCta}`}>
-                Open deep analysis
+                {tr("Open deep analysis")}
               </span>
             </div>
           </motion.button>
@@ -352,10 +356,10 @@ export default function TestScorecardView({
         <div className="space-y-3">
           <div className={`text-xs font-bold uppercase tracking-wider font-mono pl-0.5 flex items-center gap-1.5 ${s.reviewHeading}`}>
             <span className={`h-1 w-1 rounded-full ${s.reviewDot}`} />
-            Question-by-Question Solution Review
+            {tr("Question-by-Question Solution Review")}
           </div>
           <SolutionReviewExamView
-            questions={questions}
+            questions={reviewQuestions}
             selectedAnswers={selectedAnswers}
             sectionOrder={sectionOrder}
             testName={testName}
@@ -368,7 +372,7 @@ export default function TestScorecardView({
             onClick={onReturnToDashboard}
             className={`w-full py-3 font-bold text-xs uppercase tracking-wider rounded-xl transition-all duration-200 active:scale-[0.99] font-mono border ${s.returnBtn}`}
           >
-            Return to Dashboard
+            {tr("Return to Dashboard")}
           </button>
         </div>
 
